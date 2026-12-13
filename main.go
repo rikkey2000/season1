@@ -2,15 +2,21 @@ package main
 
 import (
 	"log"
+	"os"
 
-	"gorm.io/driver/sqlite"
+	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 	"juken/server-go/internal/handler"
 	"juken/server-go/internal/model"
 )
 
 func main() {
-	db, err := gorm.Open(sqlite.Open("goal.db"), &gorm.Config{})
+	dsn := os.Getenv("MYSQL_DSN")
+	if dsn == "" {
+		log.Fatal("MYSQL_DSN environment variable is required")
+	}
+
+	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
 		log.Fatal("DB接続に失敗しました:", err)
 	}
@@ -21,7 +27,7 @@ func main() {
 	}
 
 	r := handler.NewRouter(db)
-	if err := r.Run(":8080"); err != nil {
+	if err := r.Run(":18080"); err != nil {
 		log.Fatal("サーバー起動に失敗しました:", err)
 	}
 }
